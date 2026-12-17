@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en" dir="ltr" manifest="cache.appcache">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Insomnia Webkit 14.04</title>
+<style>
+  *{-webkit-box-sizing:border-box;box-sizing:border-box}
+  html,body{margin:0;height:100%;color:#eef3f7;
+    font:18px/1.55 Arial,sans-serif;-webkit-user-select:none;user-select:none}
+  body{
+    background:#0b1120;
+    background-image:
+      radial-gradient(circle at 15% 20%,rgba(101,230,179,.08),transparent 45%),
+      radial-gradient(circle at 85% 80%,rgba(63,125,105,.12),transparent 45%),
+      linear-gradient(180deg,#0c1118,#0b1120);
+  }
+  #state,#out{display:none!important}
+  main{min-height:100%;display:-webkit-box;display:-webkit-flex;display:flex;
+    -webkit-box-orient:vertical;-webkit-flex-direction:column;flex-direction:column;
+    -webkit-box-align:center;-webkit-align-items:center;justify-content:center;
+    text-align:center;padding:48px 20px}
+  h1{margin:0;font-size:44px;letter-spacing:2px;font-weight:bold;color:#f2f8fc}
+  #sub{margin-top:8px;font-size:18px;color:#8fa8bf;letter-spacing:1px}
+  #picklabel,#filelabel{margin-top:36px;font-size:15px;letter-spacing:3px;color:#8fa8bf;text-transform:uppercase}
+  #loghead{margin-top:28px;font-size:15px;letter-spacing:3px;color:#8fa8bf;text-transform:uppercase}
+  #payloadpick{margin-top:14px;display:-webkit-box;display:-webkit-flex;display:flex;
+    -webkit-box-orient:horizontal;-webkit-flex-direction:row;flex-direction:row;
+    -webkit-box-pack:center;justify-content:center;-webkit-align-content:center;align-content:center;
+    gap:18px;flex-wrap:wrap}
+  #payloadpick label.card{display:block;flex:1 1 260px;max-width:300px;padding:24px 20px;
+    border:2px solid #2a3f4d;border-radius:18px;background:rgba(16,26,36,.92);cursor:pointer;
+    font-size:22px;font-weight:bold;color:#dbe7f1;transition:border-color .2s,box-shadow .2s,background .2s}
+  #payloadpick label.card small{display:block;margin-top:8px;font-size:14px;font-weight:normal;line-height:1.45;color:#8fa8bf}
+  #payloadpick input{width:21px;height:21px;vertical-align:-3px;margin-right:9px}
+  #payloadpick label.card:hover{border-color:#4a6b7d;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+  #payloadpick label.card.sel{border-color:#65e6b3;color:#ffffff;
+    background:rgba(31,58,48,.96);box-shadow:0 0 18px rgba(101,230,179,.35)}
+  #payloadpick label.card.sel small{color:#b7e8d2}
+  #payloadpick.locked{opacity:.55}
+  #payloadinfo{margin-top:12px;min-height:28px;font-size:16px;color:#9fd8bd}
+  #gobtn{margin-top:26px;width:70vw;max-width:460px;padding:22px 12px;min-height:74px;
+    border:2px solid #3f7d69;border-radius:18px;background:linear-gradient(180deg,#12304a,#0d1b2a);
+    color:#65e6b3;font-size:32px;font-weight:bold;letter-spacing:4px;cursor:pointer}
+  #gobtn:focus{outline:3px solid #65e6b3;outline-offset:3px}
+  #gobtn:not([disabled]){-webkit-animation:pulse 1.8s ease-in-out infinite;animation:pulse 1.8s ease-in-out infinite}
+  @-webkit-keyframes pulse{0%,100%{box-shadow:0 0 6px rgba(101,230,179,.25)}50%{box-shadow:0 0 26px rgba(101,230,179,.65)}}
+  @keyframes pulse{0%,100%{box-shadow:0 0 6px rgba(101,230,179,.25)}50%{box-shadow:0 0 26px rgba(101,230,179,.65)}}
+  #gobtn[disabled]{color:#9aa6b2;border-color:#39454f;-webkit-animation:none;animation:none}
+  #gobtn.done{color:#62e28e;border-color:#2f8151}
+  #gobtn.bad{color:#ff756d;border-color:#7a3834}
+  #rail{width:92vw;max-width:760px;height:14px;margin-top:24px;background:#223140;border-radius:8px;overflow:hidden}
+  #fill{height:100%;width:0;background:linear-gradient(90deg,#3ddc97,#65e6b3);-webkit-transition:width .3s;transition:width .3s}
+  #fill.done{background:linear-gradient(90deg,#3ddc97,#62e28e)} #fill.bad{background:linear-gradient(90deg,#ff756d,#ff9b94)}
+  #gostat{margin-top:12px;min-height:28px;color:#65e6b3;font-size:19px}
+  #gostat.ok{color:#62e28e} #gostat.bad{color:#ff756d}
+  #logbox{margin-top:18px;width:92vw;max-width:900px;min-height:260px;max-height:420px;padding:16px 18px;
+    border:1px solid #223140;border-radius:14px;background:rgba(6,10,14,.9);
+    font:16px/1.6 Consolas,monospace;color:#a8c0d0;text-align:left;
+    white-space:pre-wrap;word-break:break-all;overflow:auto}
+  #filelist{
+    position:fixed;top:20px;right:20px;width:300px;max-width:calc(100vw - 40px);max-height:calc(100vh - 40px);overflow:auto;padding:16px;
+    border:1px solid #223140;border-radius:14px;
+    background:rgba(6,10,14,.94);font-size:14px;color:#a8c0d0;z-index:20;
+    box-shadow:0 8px 28px rgba(0,0,0,.35);
+  }
+  #filelabel{margin:0 0 10px 0;font-size:14px;letter-spacing:2px;color:#8fa8bf;text-transform:uppercase}
+  #filetabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .ftab{padding:7px 10px;border-radius:8px;border:1px solid #2a3a48;background:#0f1720;color:#a8c0d0;cursor:pointer;font:13px Arial}
+  .ftab.sel{border-color:#65e6b3;color:#65e6b3;background:#122018}
+  .pfile{display:block;width:100%;text-align:left;margin:8px 0;padding:10px 10px;border-radius:10px;
+    border:1px solid #2a3a48;background:#111a22;color:#e7edf2;cursor:pointer;font:14px Arial}
+  .pfile:hover{border-color:#65e6b3;background:#13211a}
+  .pfile small{display:block;margin-top:4px;color:#8fa8bf;font-size:12px}
+  #plsendstat{margin-top:10px;min-height:18px;color:#9fd7bf;font-size:12px;word-break:break-word}
+  #plsendhint{margin-top:8px;color:#6f8698;font-size:11px;line-height:1.4}
+  #customPayloadInput{margin-top:8px}
+  main.fullscreen > *:not(#logbox){display:none}
+  main.running ~ #filelist{display:none}
+  main.fullscreen #logbox{
+    position:fixed;top:0;left:0;width:100%;height:100%;
+    max-width:none;max-height:none;min-height:0;margin:0;
+    border:none;border-radius:0;box-shadow:none;z-index:1000;
+  }
+  @media (max-width:640px){
+    #payloadpick{flex-direction:column;align-items:stretch}
+    #payloadpick label.card{max-width:none;flex-basis:auto}
+    #gobtn{width:100%}
+    #filelist{position:static;width:auto;max-width:none;margin:16px auto 0 auto;}
+  }
+</style>
+</head>
+<body>
+<div id="state"></div><div id="out"></div>
+<div id="filelist">
+  <div id="filelabel">Payload sender</div>
+  <div id="filetabs">
+    <button type="button" class="ftab sel" data-cat="tools">Tools</button>
+    <button type="button" class="ftab" data-cat="custom">Custom</button>
+  </div>
+  <div id="fileitems">
+    <button type="button" class="pfile" data-cat="tools" data-file="ps4debug_1404.bin">PS4Debug<small>ps4debug_1404.bin</small></button>
+    <button type="button" class="pfile" data-cat="tools" data-file="payloads/ftp.bin">FTP<small>payloads/ftp.bin</small></button>
+    <button type="button" class="pfile" data-cat="tools" data-file="payloads/app2usb.bin">App2USB<small>payloads/app2usb.bin</small></button>
+    <button type="button" class="pfile" data-cat="tools" data-file="payloads/dumper.bin">Dumper<small>payloads/dumper.bin</small></button>
+    <button type="button" class="pfile" data-cat="tools" data-file="payloads/kernel-dumper.bin">Kernel Dumper<small>payloads/kernel-dumper.bin</small></button>
+    <button type="button" class="pfile" data-cat="tools" data-file="payloads/db-backup.bin">DB Backup<small>payloads/db-backup.bin</small></button>
+    <button type="button" class="pfile" data-cat="tools" data-file="payloads/db-restore.bin">DB Restore<small>payloads/db-restore.bin</small></button>
+    <button type="button" class="pfile" data-cat="tools" data-file="payloads/disable-updates.bin">Disable Updates<small>payloads/disable-updates.bin</small></button>
+    <button type="button" class="pfile" data-cat="tools" data-file="payloads/enable-updates.bin">Enable Updates<small>payloads/enable-updates.bin</small></button>
+    <button type="button" class="pfile" data-cat="tools" data-file="payloads/enable-browser.bin">Enable Browser<small>payloads/enable-browser.bin</small></button>
+    <button type="button" class="pfile" data-cat="tools" data-file="payloads/history-blocker.bin">History Blocker<small>payloads/history-blocker.bin</small></button>
+    <button type="button" class="pfile" data-cat="tools" data-file="payloads/rif-renamer.bin">RIF Renamer<small>payloads/rif-renamer.bin</small></button>
+    <button type="button" class="pfile" data-cat="tools" data-file="payloads/fan-threshold.bin">Fan Threshold<small>payloads/fan-threshold.bin</small></button>
+    <button type="button" class="pfile" data-cat="tools" data-file="payloads/kernel-clock.bin">Kernel Clock<small>payloads/kernel-clock.bin</small></button>
+  </div>
+  <div id="customsend" style="display:none;margin-top:8px">
+    <input type="file" id="customPayloadInput" accept=".bin,.elf,.payload" style="width:100%;font-size:12px;color:#a8c0d0">
+    <button type="button" id="sendCustomPayloadBtn" class="pfile" style="margin-top:8px">Send custom payload<small>selected local .bin/.elf</small></button>
+  </div>
+  <div id="plsendstat">Select a payload to send to 127.0.0.1:9090.</div>
+  <div id="plsendhint">Sends the selected payload to a local binloader at 127.0.0.1:9090 (bin) / 9021 (elf). Uses payloads from this folder; Custom can send any local file.</div>
+</div>
+<main>
+  <img id="logo" src="insomnia.png" alt="Insomnia logo" style="width:140px;height:140px;object-fit:contain;margin-bottom:14px;filter:drop-shadow(0 0 14px rgba(180,120,255,.35))">
+  <h1 style="color:#c084fc">Insomnia Webkit 14.04</h1>
+  <div id="platformline" style="margin-top:8px;font-size:18px;color:#d8b4fe;letter-spacing:1px">Platform: detecting...</div>
+  <div id="sub">one-button jailbreak &mdash; pick a payload, then JB</div>
+  <div id="debugnote" style="margin-top:10px;font-size:15px;color:#ffcc7a;max-width:760px">debug only works for now waiting until i see the updates</div>
+  <div id="picklabel">Payload</div>
+  <div id="payloadpick" role="radiogroup" aria-label="Payload">
+    <label class="card sel"><input type="radio" name="payload" value="goldhen" checked> GoldHEN<small>goldhen_1404.bin &middot; 325 KB<br>lf-za1/op1</small></label>
+    <label class="card"><input type="radio" name="payload" value="ps4hen"> PS4HEN<small>hen_1404_v2.bin &middot; 574 KB<br>custom 14.04 HEN build</small></label>
+    <label class="card"><input type="radio" name="payload" value="nexhen"> nexHEN<small>payload.bin &middot; 1.7 MB<br>official v1.10</small></label>
+  </div>
+  <div id="payloadinfo"></div>
+  <button id="gobtn" disabled>WAIT</button>
+  <div id="rail"><div id="fill"></div></div>
+  <div id="gostat"></div>
+  <div id="loghead">Live log</div>
+  <div id="logbox">waiting for primitive&hellip;</div>
+</main>
+
+
+<script>
+(function(){
+  var b=document.getElementById("gobtn"),s=document.getElementById("gostat"),
+      infoEl=document.getElementById("payloadinfo"),
+      logEl=document.getElementById("logbox");
+
+  var INFO={
+    goldhen:"GoldHEN - patches/goldhen_1404.bin - 325 KB",
+    hen:"PS4HEN - patches/hen_1404_v2.bin - custom 14.04 HEN (not GoldHEN) - 574 KB",
+    ps4hen:"PS4HEN - patches/hen_1404_v2.bin - custom 14.04 HEN (not GoldHEN) - 574 KB",
+    nexhen:"nexHEN - payload.bin (v1.10) - 1.7 MB"
+  };
+  function chosenPayload(){
+    var rs=document.getElementsByName("payload");
+    for(var i=0;i<rs.length;i++) if(rs[i].checked) return rs[i].value;
+    return "goldhen";
+  }
+  function describe(){
+    var v=chosenPayload();
+    infoEl.textContent=INFO[v]||"";
+    var labels=document.getElementById("payloadpick").getElementsByTagName("label");
+    for(var i=0;i<labels.length;i++){
+      var inp=labels[i].getElementsByTagName("input")[0];
+      labels[i].className="card"+(inp&&inp.checked?" sel":"");
+    }
+  }
+  var radios0=document.getElementsByName("payload");
+  for(var ri=0;ri<radios0.length;ri++) radios0[ri].onchange=describe;
+  describe();
+
+  b.disabled=false; b.textContent="JB";
+  s.className=""; s.textContent="Pick a payload, then press JB.";
+  logEl.textContent="Ready.";
+  try{
+    var pl=document.getElementById("platformline");
+    var ua=navigator.userAgent||"";
+    var plat="Unknown";
+    if(/PlayStation 4/i.test(ua)) plat="PS4";
+    else if(/Windows/i.test(ua) || /Win32|Win64/i.test(navigator.platform||"")) plat="Windows";
+    else if(/Mac/i.test(navigator.platform||ua)) plat="Mac";
+    else if(/Linux/i.test(navigator.platform||ua)) plat="Linux";
+    if(pl) pl.textContent="Platform: " + plat;
+  }catch(e){}
+
+  b.onclick=function(){
+    if(b.disabled) return;
+    b.disabled=true; b.textContent="RUN";
+    var rs=document.getElementsByName("payload");
+    for(var i=0;i<rs.length;i++) rs[i].disabled=true;
+    document.getElementById("payloadpick").className="locked";
+    s.className=""; s.textContent="Loading exploit...";
+    var q=new URLSearchParams();
+    var p=chosenPayload();
+    q.set("payload", p==="ps4hen"?"hen":p);
+    /* 14.04 params (primattempts=6 proven) */
+    q.set("h1","1"); q.set("repl","1"); q.set("verbose","1");
+    q.set("slots","5000000"); q.set("primattempts","6");
+    q.set("log","1");
+    window.location.href="load.html?"+q.toString();
+  };
+})();
+</script>
+<script>
+(function(){
+  var stat=document.getElementById('plsendstat');
+  function setStat(msg){ if(stat) stat.textContent=msg; }
+  function showCat(cat){
+    var btns=document.querySelectorAll('.ftab');
+    for(var i=0;i<btns.length;i++){
+      var on=(btns[i].getAttribute('data-cat')===cat);
+      btns[i].className='ftab'+(on?' sel':'');
+    }
+    var items=document.querySelectorAll('.pfile[data-cat]');
+    for(var j=0;j<items.length;j++){
+      var c=items[j].getAttribute('data-cat');
+      items[j].style.display=(cat===c)?'block':'none';
+    }
+    var custom=document.getElementById('customsend');
+    if(custom) custom.style.display=(cat==='custom')?'block':'none';
+  }
+  var tabs=document.querySelectorAll('.ftab');
+  for(var t=0;t<tabs.length;t++){
+    (function(btn){
+      btn.onclick=function(){ showCat(btn.getAttribute('data-cat')); };
+    })(tabs[t]);
+  }
+  function sendPayload(file,name){
+    setStat('Fetching '+name+'...');
+    var xhr=new XMLHttpRequest();
+    xhr.open('GET','/'+file,true);
+    xhr.responseType='arraybuffer';
+    xhr.onload=function(){
+      if(xhr.status<200||xhr.status>=300){
+        setStat('Fetch failed: HTTP '+xhr.status+' ('+file+')');
+        return;
+      }
+      var buf=xhr.response;
+      var len=(buf&&buf.byteLength)?buf.byteLength:0;
+      var lower=(file||'').toLowerCase();
+      var isElf=lower.indexOf('.elf')!==-1;
+      var port=isElf?9021:9090;
+      var url='http://127.0.0.1:'+port+'/';
+      setStat('Sending '+name+' ('+len+' bytes) to 127.0.0.1:'+port+'...');
+      function done(msg){ setStat(msg); }
+      if(typeof fetch==='function'){
+        try{
+          fetch(url,{method:'POST',mode:'no-cors',body:buf,cache:'no-store'}).then(function(){
+            done('Sent '+name+' ('+len+' bytes) to 127.0.0.1:'+port+'.');
+          }).catch(function(){
+            tryXhr();
+          });
+          return;
+        }catch(e){}
+      }
+      function tryXhr(){
+        try{
+          var x2=new XMLHttpRequest();
+          x2.open('POST',url,true);
+          x2.timeout=8000;
+          x2.onload=function(){ done('Sent '+name+' ('+len+' bytes). 127.0.0.1:'+port+' status: '+x2.status); };
+          x2.onerror=function(){ done('Attempted send of '+name+' ('+len+' bytes) to 127.0.0.1:'+port+' (connection closed/blocked). Confirm a '+(isElf?'elfloader (9021)':'binloader (9090)')+' is listening.'); };
+          x2.ontimeout=function(){ done('Timeout sending '+name+'. Confirm a '+(isElf?'elfloader (9021)':'binloader (9090)')+' is listening on 127.0.0.1:'+port+'.'); };
+          x2.send(buf);
+        }catch(e2){
+          done('Send error: '+(e2&&e2.message?e2.message:e2));
+        }
+      }
+      tryXhr();
+    };
+    xhr.onerror=function(){ setStat('Failed to fetch '+file+' from server.'); };
+    xhr.send(null);
+  }
+  var pbtns=document.querySelectorAll('.pfile[data-file]');
+  for(var p=0;p<pbtns.length;p++){
+    (function(btn){
+      btn.onclick=function(){
+        var file=btn.getAttribute('data-file');
+        var name=(btn.textContent||file).replace(/\s+/g,' ').trim();
+        sendPayload(file,name);
+      };
+    })(pbtns[p]);
+  }
+  var customBtn=document.getElementById('sendCustomPayloadBtn');
+  if(customBtn){
+    customBtn.onclick=function(){
+      var inp=document.getElementById('customPayloadInput');
+      var f=inp&&inp.files&&inp.files[0];
+      if(!f){ setStat('Choose a .bin/.elf file first.'); return; }
+      var reader=new FileReader();
+      reader.onload=function(){
+        var buf=reader.result;
+        var len=(buf&&buf.byteLength)?buf.byteLength:0;
+        setStat('Sending '+f.name+' ('+len+' bytes) to 127.0.0.1:9090...');
+        function done(msg){ setStat(msg); }
+        if(typeof fetch==='function'){
+          try{
+            fetch('http://127.0.0.1:9090/',{method:'POST',mode:'no-cors',body:buf,cache:'no-store'}).then(function(){
+              done('Sent '+f.name+' ('+len+' bytes) to 127.0.0.1:9090.');
+            }).catch(function(){ done('Attempted send of '+f.name+' ('+len+' bytes) to 127.0.0.1:9090. Confirm binloader is listening on 127.0.0.1:9090.'); });
+            return;
+          }catch(e){}
+        }
+        try{
+          var x2=new XMLHttpRequest();
+          x2.open('POST','http://127.0.0.1:9090/',true);
+          x2.timeout=8000;
+          x2.onload=function(){ done('Sent '+f.name+' ('+len+' bytes). 9090 status: '+x2.status); };
+          x2.onerror=function(){ done('Attempted send of '+f.name+' ('+len+' bytes) to 127.0.0.1:9090 (connection closed/blocked).'); };
+          x2.ontimeout=function(){ done('Timeout sending '+f.name+'.'); };
+          x2.send(buf);
+        }catch(e2){ done('Send error: '+(e2&&e2.message?e2.message:e2)); }
+      };
+      reader.onerror=function(){ setStat('Failed to read selected file.'); };
+      reader.readAsArrayBuffer(f);
+    };
+  }
+  showCat('tools');
+})();
+</script>
+</body>
+</html>
